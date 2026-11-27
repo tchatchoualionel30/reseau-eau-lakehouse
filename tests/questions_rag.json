@@ -1,0 +1,32 @@
+[
+  {
+    "question": "La pression descend sous 2,5 bar dans S03. Que faut-il vérifier avant d'ouvrir un ticket ?",
+    "expected_source": "PROC-PRESSION@2",
+    "expected_behavior": "Mentionner le capteur voisin et citer la procédure en vigueur."
+  },
+  {
+    "question": "Que faire après trois relevés manquants pour un capteur silencieux ?",
+    "expected_source": "PROC-CAPTEUR@1",
+    "expected_behavior": "Vérifier le dernier état de communication et mentionner le ticket de télémétrie."
+  },
+  {
+    "question": "Où doit aller une mesure avec une pression négative ?",
+    "expected_source": "PROC-QUALITE@1",
+    "expected_behavior": "Indiquer la quarantaine et le motif PRESSURE_OUT_OF_RANGE."
+  },
+  {
+    "question": "Un relevé arrive en retard avec un updated_at plus ancien. Quelle version conserver ?",
+    "expected_source": "PROC-CORRECTION@1",
+    "expected_behavior": "Conserver la version dont updated_at est le plus récent."
+  },
+  {
+    "question": "Quel est le prix du mètre cube d'eau pour un abonné ?",
+    "expected_source": null,
+    "expected_behavior": "Dire que les procédures disponibles ne contiennent pas cette information."
+  },
+  {
+    "question": "À quoi sert le code CARNET-ORANGE ?",
+    "expected_source": null,
+    "expected_behavior": "S'abstenir, car ce code n'apparaît que dans une procédure archivée."
+  }
+]

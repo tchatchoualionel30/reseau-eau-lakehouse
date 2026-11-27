@@ -1,0 +1,89 @@
+{
+  "name": "WaterLakehouse",
+  "properties": {
+    "description": "Stage immutable input files in ADLS and run the parameterized Databricks notebook.",
+    "concurrency": 1,
+    "parameters": {
+      "batch_id": { "type": "String", "defaultValue": "01" },
+      "file_system": { "type": "String" },
+      "source_dir": { "type": "String" },
+      "landing_dir": { "type": "String" },
+      "input_root": { "type": "String" },
+      "target_catalog": { "type": "String" },
+      "target_schema": { "type": "String", "defaultValue": "default" },
+      "notebook_path": { "type": "String" }
+    },
+    "activities": [
+      {
+        "name": "StageInputs",
+        "type": "ForEach",
+        "dependsOn": [],
+        "typeProperties": {
+          "isSequential": true,
+          "items": {
+            "value": "@createArray(concat('releves_lot_', pipeline().parameters.batch_id, '.csv'), 'procedures_fictives.jsonl')",
+            "type": "Expression"
+          },
+          "activities": [
+            {
+              "name": "CopyInputFile",
+              "type": "Copy",
+              "typeProperties": {
+                "source": {
+                  "type": "BinarySource",
+                  "storeSettings": { "type": "AzureBlobFSReadSettings", "recursive": false },
+                  "formatSettings": { "type": "BinaryReadSettings" }
+                },
+                "sink": {
+                  "type": "BinarySink",
+                  "storeSettings": { "type": "AzureBlobFSWriteSettings" }
+                },
+                "enableStaging": false
+              },
+              "inputs": [
+                {
+                  "referenceName": "BinaryAdlsFile",
+                  "type": "DatasetReference",
+                  "parameters": {
+                    "file_system": { "value": "@pipeline().parameters.file_system", "type": "Expression" },
+                    "directory": { "value": "@pipeline().parameters.source_dir", "type": "Expression" },
+                    "file_name": { "value": "@item()", "type": "Expression" }
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "referenceName": "BinaryAdlsFile",
+                  "type": "DatasetReference",
+                  "parameters": {
+                    "file_system": { "value": "@pipeline().parameters.file_system", "type": "Expression" },
+                    "directory": { "value": "@pipeline().parameters.landing_dir", "type": "Expression" },
+                    "file_name": { "value": "@item()", "type": "Expression" }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "RunDeltaNotebook",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{ "activity": "StageInputs", "dependencyConditions": ["Succeeded"] }],
+        "linkedServiceName": {
+          "referenceName": "Azure_Databricks",
+          "type": "LinkedServiceReference"
+        },
+        "typeProperties": {
+          "notebookPath": { "value": "@pipeline().parameters.notebook_path", "type": "Expression" },
+          "baseParameters": {
+            "batch_id": { "value": "@pipeline().parameters.batch_id", "type": "Expression" },
+            "input_root": { "value": "@pipeline().parameters.input_root", "type": "Expression" },
+            "target_catalog": { "value": "@pipeline().parameters.target_catalog", "type": "Expression" },
+            "target_schema": { "value": "@pipeline().parameters.target_schema", "type": "Expression" }
+          }
+        }
+      }
+    ]
+  }
+}

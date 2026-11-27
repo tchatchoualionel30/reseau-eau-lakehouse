@@ -1,0 +1,23 @@
+{
+  "name": "BinaryAdlsFile",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "ADLS_Gen2",
+      "type": "LinkedServiceReference"
+    },
+    "parameters": {
+      "file_system": { "type": "String" },
+      "directory": { "type": "String" },
+      "file_name": { "type": "String" }
+    },
+    "type": "Binary",
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": { "value": "@dataset().file_system", "type": "Expression" },
+        "folderPath": { "value": "@dataset().directory", "type": "Expression" },
+        "fileName": { "value": "@dataset().file_name", "type": "Expression" }
+      }
+    }
+  }
+}

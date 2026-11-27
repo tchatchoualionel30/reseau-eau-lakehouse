@@ -1,0 +1,10 @@
+{
+  "after_batch_01": {"bronze_readings": 4, "silver_readings": 4, "quarantined_readings": 0},
+  "after_batch_02": {"bronze_readings": 9, "silver_readings": 5, "quarantined_readings": 1},
+  "after_batch_02_replay": {"bronze_readings": 9, "silver_readings": 5, "quarantined_readings": 1},
+  "silver_pressure_bar": {"R001": 3.0, "R002": 2.2, "R003": 3.8, "R004": 3.6, "R005": 2.4},
+  "quarantined_reading_id": "R006",
+  "quarantine_reason": "PRESSURE_OUT_OF_RANGE",
+  "gold_below_2_5_bar_by_sector": {"S03": 2, "S07": 0},
+  "approved_procedure_sections": 5
+}

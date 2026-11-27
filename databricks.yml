@@ -1,0 +1,30 @@
+bundle:
+  name: reseau-eau-lakehouse
+
+variables:
+  input_root:
+    description: Unity Catalog volume containing the sample files
+  target_catalog:
+    description: Writable Unity Catalog catalog
+  target_schema:
+    description: Schema in which the job stores its managed Delta tables
+    default: default
+
+resources:
+  jobs:
+    water_etl:
+      name: reseau-eau-etl
+      max_concurrent_runs: 1
+      parameters:
+        - name: input_root
+          default: ${var.input_root}
+        - name: target_catalog
+          default: ${var.target_catalog}
+        - name: target_schema
+          default: ${var.target_schema}
+        - name: batch_id
+          default: "01"
+      tasks:
+        - task_key: pipeline_delta
+          notebook_task:
+            notebook_path: ./notebooks/01_pipeline_delta.py
